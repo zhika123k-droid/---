@@ -239,12 +239,14 @@ body.client-mode.locked {
 
 .cal-grid {
   position: absolute;
-  top: 51.3%;
+  top: 53.2%;
   left: 23.5%;
   width: 53%;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+      row-gap: 7px;
+    column-gap: 2px;
+
   text-align: center;
   direction: rtl;
 }
@@ -835,12 +837,24 @@ function moveText(dx, dy) {
   activeEditable.style.transform = `translate(${x}px, ${y}px)`;
 }
 
-const tb = document.getElementById('fontToolbar'), db = document.getElementById('dragBar');
-let dX = 0, dY = 0, sX = 0, sY = 0;
-if (db) {
-  db.ontouchstart = e => { sX = e.touches[0].clientX - dX; sY = e.touches[0].clientY - dY; };
-  db.ontouchmove = e => { e.preventDefault(); dX = e.touches[0].clientX - sX; dY = e.touches[0].clientY - sY; tb.style.transform = `translate(calc(-50% + ${dX}px), ${dY}px)`; };
+const tb = document.getElementById('fontToolbar');
+if (tb) {
+  tb.style.touchAction = 'none';
+  let dX = 0, dY = 0, sX = 0, sY = 0;
+  tb.addEventListener('touchstart', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    sX = e.touches[0].clientX - dX;
+    sY = e.touches[0].clientY - dY;
+  }, { passive: false });
+  tb.addEventListener('touchmove', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    e.preventDefault();
+    dX = e.touches[0].clientX - sX;
+    dY = e.touches[0].clientY - sY;
+    tb.style.transform = `translate(calc(-50% + ${dX}px), ${dY}px)`;
+  }, { passive: false });
 }
+
 
 function updateMapLink(url) {
   if (url.trim()) {
