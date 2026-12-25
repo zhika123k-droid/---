@@ -744,8 +744,7 @@ document.getElementById("imgPage5").src = h + "d4kiru.jpeg";
 
 const defaultMap = ["https://", "www.google.", "com/maps/search/?api=1&query=Hawari+Shar+Park+Sulaymaniyah"].join("");
 document.querySelectorAll('.map-area, .map-btn, #mapLink1, #mapLink2').forEach(el => el.href = defaultMap);
-const mInp = document.getElementById("mapUrlInput");
-if (mInp) mInp.value = defaultMap;
+if (document.getElementById("mapUrlInput")) document.getElementById("mapUrlInput").value = defaultMap;
 
 
 const heartSvg = '<svg class="classic-heart" viewBox="0 0 100 100" fill="none"><path d="M50 85C50 85 15 62 15 36C15 23 25 15 36 15C43 15 48 19 50 24C52 19 57 15 64 15C75 15 85 23 85 36C85 62 50 85 50 85Z" stroke="#4a6482" stroke-width="2.5"/><path d="M50 80C50 80 20 59 20 36C20 26 28 19 36 19C42 19 47 22 50 27C53 22 58 19 64 19C72 19 80 26 80 36C80 59 50 80 50 80Z" stroke="#8fa3b8" stroke-width="1" stroke-dasharray="3 2"/></svg>';
