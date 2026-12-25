@@ -952,11 +952,21 @@ function initPageControls() {
     const bar = document.createElement('div');
     bar.className = 'pg-ctrl';
     bar.style.cssText = 'position:absolute;top:10px;left:10px;z-index:100;display:flex;gap:5px;background:rgba(13,23,38,0.85);padding:5px 8px;border-radius:20px;border:1px solid #c5a059;';
-      bar.innerHTML = (isDoor ? '' : '<button type="button" onclick="movePg(this,-1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">⬆️</button><button type="button" onclick="movePg(this,1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">⬇️</button>') + '<button type="button" onclick="addTextToPg(this)" style="background:#10b981;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">✏️</button>' + (isDoor ? '' : '<button type="button" onclick="delPg(this)" style="background:#dc2626;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">🗑️</button>');
-
+    const mkBtn = (txt, bg, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerText = txt;
+      b.style.cssText = `background:${bg};color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;`;
+      b.onclick = () => fn(b);
+      bar.appendChild(b);
+    };
+    if (!isDoor) { mkBtn('⬆️', '#c5a059', b => movePg(b, -1)); mkBtn('⬇️', '#c5a059', b => movePg(b, 1)); }
+    mkBtn('✏️', '#10b981', b => addTextToPg(b));
+    if (!isDoor) mkBtn('🗑️', '#dc2626', b => delPg(b));
     pg.appendChild(bar);
   });
 }
+
 function addTextToPg(btn) {
   const pg = btn.closest('.door-box, .page');
   const ed = document.createElement('div');
