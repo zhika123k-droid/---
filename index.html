@@ -256,13 +256,16 @@ body.client-mode.locked {
   justify-content: center;
   font-size: 13px;
   font-weight: bold;
-  color: #334155;
+      color: transparent;
+
   cursor: pointer;
   user-select: none;
 }
-.cal-cell.selected {
-  color: #1e3a5f;
-}
+      .cal-cell.selected {
+    color: transparent;
+  }
+
+
 .classic-heart {
   position: absolute;
   top: 50%;
@@ -602,7 +605,8 @@ body.client-mode.locked {
     
  
 
-      <div class="cal-grid" id="calGrid" style="color:transparent;">
+         <div class="cal-grid" id="calGrid">
+
 
       <div class="cal-cell" data-day="5">٥</div>
       <div class="cal-cell" data-day="6">٦</div>
@@ -860,7 +864,7 @@ function updateMapLink(url) {
     document.getElementById('mLink1').href = url.trim();
     document.getElementById('mLink2').href = url.trim();
   }
-}
+
 
 // پشتڕاستکردنەوە لە ڕێگەی واتساپ یان ئیمێڵ
 function sendConfirm() {
