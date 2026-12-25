@@ -952,7 +952,8 @@ function initPageControls() {
     const bar = document.createElement('div');
     bar.className = 'pg-ctrl';
     bar.style.cssText = 'position:absolute;top:10px;left:10px;z-index:100;display:flex;gap:5px;background:rgba(13,23,38,0.85);padding:5px 8px;border-radius:20px;border:1px solid #c5a059;';
-    bar.innerHTML = (isDoor ? '' : '<button type="button" onclick="movePg(this,-1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">⬆️</button><button type="button" onclick="movePg(this,1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">⬇️</button>') + '<button type="button" onclick="addTextToPg(this)" style="background:#10b981;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">✏️</button>' + (isDoor ? '' : '<button type="button" onclick="delPg(this)" style="background:#dc2626;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">🗑️</button>');
+      bar.innerHTML = (isDoor ? '' : '<button type="button" onclick="movePg(this,-1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">⬆️</button><button type="button" onclick="movePg(this,1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">⬇️</button>') + '<button type="button" onclick="addTextToPg(this)" style="background:#10b981;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">✏️</button>' + (isDoor ? '' : '<button type="button" onclick="delPg(this)" style="background:#dc2626;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold">🗑️</button>');
+
     pg.appendChild(bar);
   });
 }
