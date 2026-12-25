@@ -966,7 +966,8 @@ function copyClientCode() {
   cb.dataset.wp = document.getElementById('whatsappInput').value.trim();
   cl.querySelectorAll('.editable').forEach(e => e.removeAttribute('contenteditable'));
   const sc = cl.querySelector('#mainScript');
-  if (sc) sc.innerHTML = sc.innerHTML.replace(/let targetTimestamp = new Date\(".*?"\)\.getTime\(\);/, `let targetTimestamp = ${targetTimestamp};`);
+  if (sc) sc.innerHTML = sc.innerHTML.split('2026-12-28T16:00:00').join(new Date(targetTimestamp).toISOString().slice(0, 19));
+
   const mu = document.getElementById('audioInput').value.trim();
   if (mu) { cl.querySelector('#bgAudio').src = mu; cl.querySelector('#musicBtn').style.display = 'flex'; }
   navigator.clipboard.writeText('<!DOCTYPE html>\n' + cl.outerHTML).then(() => alert('✅ کۆدی کڕیار کۆپی کرا!'));
