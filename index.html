@@ -927,11 +927,13 @@ function addTextToPg(btn) {
   ed.className = 'editable free-text';
   ed.contentEditable = 'true';
   ed.innerText = 'نووسینەکەت لێرە بنووسە';
-  ed.style.cssText = 'position:absolute;top:45%;left:15%;width:70%;text-align:center;font-size:20px;font-weight:bold;color:#2c3545;z-index:60;';
+  ed.style.cssText = 'position:absolute;top:60px;left:15%;width:70%;text-align:center;font-size:22px;font-weight:bold;color:#1e293b;background:rgba(255,255,255,0.85);padding:6px 10px;border-radius:8px;z-index:90;';
   pg.appendChild(ed);
   bindEditable(ed);
   makeDraggable(ed);
+  ed.focus();
 }
+
 
 function movePg(btn, dir) {
   const pg = btn.closest('.page'), wr = pg.parentElement;
