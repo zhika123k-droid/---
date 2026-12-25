@@ -508,10 +508,15 @@ body.client-mode.locked {
 <body>
 
 <div class="font-toolbar" id="fontToolbar">
-  <button onclick="changeFontSize(-1)" title="بچووککردنەوە">A-</button>
-  <span id="fontSizeDisplay">قەبارە</span>
-  <button onclick="changeFontSize(1)" title="گەورەکردن">A+</button>
+  <button onclick="changeFontSize(-1)">A-</button>
+  <span id="fontSizeDisplay">16px</span>
+  <button onclick="changeFontSize(1)">A+</button>
+  <button onclick="moveText(0,-3)">⬆️</button>
+  <button onclick="moveText(0,3)">⬇️</button>
+  <button onclick="moveText(-3,0)">⬅️</button>
+  <button onclick="moveText(3,0)">➡️</button>
 </div>
+
 
 <div class="editor-panel" id="editorPanel">
   <h3>⚙️ ڕێکخستنی کڕیاری نوێ (ئاهەنگی دەرچوون)</h3>
@@ -860,6 +865,14 @@ function sendConfirm() {
     const cleanPhone = contact.replace(/[^0-9]/g, '');
     window.location.href = "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent(bodyText);
   }
+}
+function moveText(dx, dy) {
+  if (!activeEditable) return;
+  const x = (parseFloat(activeEditable.dataset.mx) || 0) + dx;
+  const y = (parseFloat(activeEditable.dataset.my) || 0) + dy;
+  activeEditable.dataset.mx = x;
+  activeEditable.dataset.my = y;
+  activeEditable.style.transform = `translate(${x}px, ${y}px)`;
 }
 
 function toggleMusic() {
