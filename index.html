@@ -732,7 +732,7 @@ body.client-mode.locked {
 
  
 
- <script id="mainScript">
+<script id="mainScript">
 const h = ["https://", "files.", "catbox.", "moe/"].join("");
 ["imgDoor1","imgDoor2"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).src = h + "5uonr4.jpeg"; });
 ["imgPage1","imgPage2","imgPage3","imgPage4","imgPage5"].forEach((id, i) => {
@@ -760,7 +760,7 @@ function makeDraggable(el, baseTrans) {
     e.stopPropagation();
     dx = e.touches[0].clientX - sx;
     dy = e.touches[0].clientY - sy;
-    el.style.transform = baseTrans ? baseTrans(dx, dy) : `translate(${dx}px, ${dy}px)`;
+    el.style.transform = baseTrans ? baseTrans(dx, dy) : 'translate(' + dx + 'px, ' + dy + 'px)';
   }, { passive: false });
 }
 
@@ -776,7 +776,7 @@ function selectCalendarDay(dayNum) {
       if (ht) {
         ht.style.pointerEvents = 'auto';
         ht.style.zIndex = '50';
-        makeDraggable(ht, (x, y) => `translate(calc(-50% + ${x}px), calc(-48% + ${y}px))`);
+        makeDraggable(ht, (x, y) => 'translate(calc(-50% + ' + x + 'px), calc(-48% + ' + y + 'px))');
       }
     }
   });
@@ -862,10 +862,10 @@ function moveText(dx, dy) {
   const x = (parseFloat(activeEditable.dataset.mx) || 0) + dx, y = (parseFloat(activeEditable.dataset.my) || 0) + dy;
   activeEditable.dataset.mx = x;
   activeEditable.dataset.my = y;
-  activeEditable.style.transform = `translate(${x}px, ${y}px)`;
+  activeEditable.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
 }
 
-makeDraggable(document.getElementById('fontToolbar'), (x, y) => `translate(calc(-50% + ${x}px), ${y}px)`);
+makeDraggable(document.getElementById('fontToolbar'), (x, y) => 'translate(calc(-50% + ' + x + 'px), ' + y + 'px)');
 document.querySelectorAll('.timer-overlay, .p2-details').forEach(el => makeDraggable(el));
 
 function updateMapLink(url) {
@@ -876,9 +876,9 @@ function sendConfirm() {
   const m = document.getElementById('guestMsg').value.trim();
   if (!m) { alert('تکایە سەرەتا ناوت بنووسە!'); return; }
   const c = document.body.dataset.wp || document.getElementById('whatsappInput')?.value.trim() || '9647700000000';
-  const tx = `سڵاو، (${m}) - ئامادەبوونم پشتڕاست دەکەمەوە.`;
-  if (c.includes('@')) location.assign(`mailto:${c}?subject=RSVP&body=${encodeURIComponent(tx)}`);
-  else { const wb = ["https://", "wa.", "me/"].join(""); location.assign(`${wb}${c.replace(/\D/g, '')}?text=${encodeURIComponent(tx)}`); }
+  const tx = 'سڵاو، (' + m + ') - ئامادەبوونم پشتڕاست دەکەمەوە.';
+  if (c.includes('@')) location.assign('mailto:' + c + '?subject=RSVP&body=' + encodeURIComponent(tx));
+  else { const wb = ["https://", "wa.", "me/"].join(""); location.assign(wb + c.replace(/\D/g, '') + '?text=' + encodeURIComponent(tx)); }
 }
 
 function toggleMusic() {
@@ -905,7 +905,7 @@ function initPageControls() {
       const b = document.createElement('button');
       b.type = 'button';
       b.innerText = txt;
-      b.style.cssText = `background:${bg};color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;`;
+      b.style.cssText = 'background:' + bg + ';color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;';
       b.onclick = () => fn(b);
       bar.appendChild(b);
     };
@@ -959,20 +959,3 @@ if (!document.body.classList.contains('client-mode')) initPageControls();
 function copyClientCode() {
   const cl = document.documentElement.cloneNode(true), cb = cl.querySelector('body');
   cl.querySelector('#editorPanel')?.remove();
-  cl.querySelector('#fontToolbar')?.remove();
-  cl.querySelector('#copyBar')?.remove();
-  cl.querySelectorAll('.pg-ctrl').forEach(e => e.remove());
-  cb.classList.add('client-mode', 'locked');
-  cb.dataset.wp = document.getElementById('whatsappInput').value.trim();
-  cl.querySelectorAll('.editable').forEach(e => e.removeAttribute('contenteditable'));
-  const sc = cl.querySelector('#mainScript');
-  if (sc) sc.innerHTML = sc.innerHTML.split('2026-12-28T16:00:00').join(new Date(targetTimestamp).toISOString().slice(0, 19));
-
-  const mu = document.getElementById('audioInput').value.trim();
-  if (mu) { cl.querySelector('#bgAudio').src = mu; cl.querySelector('#musicBtn').style.display = 'flex'; }
-  navigator.clipboard.writeText('<!DOCTYPE html>\n' + cl.outerHTML).then(() => alert('✅ کۆدی کڕیار کۆپی کرا!'));
-}
-</script>
-</body>
-</html>
-
