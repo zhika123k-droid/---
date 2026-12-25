@@ -508,6 +508,8 @@ body.client-mode.locked {
 <body>
 
 <div class="font-toolbar" id="fontToolbar">
+  <span id="dragBar" style="cursor:grab; color:#e5c17b; font-size:18px; padding:0 6px;">⠿</span>
+
   <button onclick="changeFontSize(-1)">A-</button>
   <span id="fontSizeDisplay">16px</span>
   <button onclick="changeFontSize(1)">A+</button>
@@ -545,6 +547,30 @@ body.client-mode.locked {
     <label>دانانی موزیک (لینکی فایلی گۆرانی MP3 لە Catbox - ئارەزوومەندانە):</label>
     <input type="text" id="musicUrlInput" placeholder="نموونە: https://files.catbox.moe/xxxxx.mp3">
   </div>
+  <div class="form-group">
+    <label>گۆڕینی وێنەی ناو چوارگۆشەی نەخشەکە (لینکی وێنەی نەخشە):</label>
+    <input type="text" placeholder="لینکی وێنەی نەخشە لێرە دابنێ..." oninput="if(this.value.trim())document.getElementById('customMapImg').src=this.value.trim()">
+  </div>
+  <div class="form-group">
+    <label>گۆڕینی وێنەی بەرگ و دەرگاکە (پەڕەی دەستپێک):</label>
+    <input type="text" placeholder="لینکی وێنەی بەرگ..." oninput="if(this.value.trim()){document.getElementById('imgDoor1').src=this.value.trim();document.getElementById('imgDoor2').src=this.value.trim();}">
+  </div>
+  <div class="form-group">
+    <label>گۆڕینی وێنەی پەڕەی ٣ (ڕۆژژمێر و کاتژمێر):</label>
+    <input type="text" placeholder="لینکی وێنەی ڕۆژژمێر..." oninput="if(this.value.trim())document.getElementById('imgPage2').src=this.value.trim()">
+  </div>
+  <div class="form-group">
+    <label>گۆڕینی وێنەی پەڕەی ٤ (باکگراوندی نەخشە):</label>
+    <input type="text" placeholder="لینکی باکگراوندی نەخشە..." oninput="if(this.value.trim())document.getElementById('imgPage3').src=this.value.trim()">
+  </div>
+  <div class="form-group">
+    <label>گۆڕینی وێنەی پەڕەی ٥ (شیعر):</label>
+    <input type="text" placeholder="لینکی وێنەی شیعر..." oninput="if(this.value.trim())document.getElementById('imgPage4').src=this.value.trim()">
+  </div>
+  <div class="form-group">
+    <label>گۆڕینی وێنەی پەڕەی ٦ (پشتڕاستکردنەوەی ئامادەبوون):</label>
+    <input type="text" placeholder="لینکی وێنەی کۆتایی..." oninput="if(this.value.trim())document.getElementById('imgPage5').src=this.value.trim()">
+  </div>
 
   <div class="editor-hint">👆 پەنجە بنێ بە هەر نووسینێکدا لەسەر وێنەکان بۆ گۆڕینی دەق و قەبارەی فۆنت!</div>
 </div>
@@ -574,27 +600,10 @@ body.client-mode.locked {
   <div class="page">
     <img id="imgPage2" class="bg-img" referrerpolicy="no-referrer">
     
-    <div class="p2-header">
-      <div class="editable p2-title1" contenteditable="true" style="font-size: 24px;">بەرواری ئاهەنگەکە</div>
-      <div class="editable p2-title2" contenteditable="true" style="font-size: 22px;">ڕۆژی تایبەت</div>
-    </div>
+ 
 
-    <div class="cal-top-info">
-      <div class="editable cal-year" contenteditable="true" style="font-size: 24px;">٢٠٢٦</div>
-      <div class="editable cal-month" contenteditable="true" style="font-size: 14px;">کانوونی یەکەم</div>
-    </div>
+      <div class="cal-grid" id="calGrid" style="color:transparent;">
 
-    <div class="cal-weekdays">
-      <div class="editable" contenteditable="true">ش</div>
-      <div class="editable" contenteditable="true">ی</div>
-      <div class="editable" contenteditable="true">د</div>
-      <div class="editable" contenteditable="true">س</div>
-      <div class="editable" contenteditable="true">چ</div>
-      <div class="editable" contenteditable="true">پ</div>
-      <div class="editable" contenteditable="true">هـ</div>
-    </div>
-
-    <div class="cal-grid" id="calGrid">
       <div class="cal-cell" data-day="5">٥</div>
       <div class="cal-cell" data-day="6">٦</div>
       <div class="cal-cell" data-day="7">٧</div>
@@ -637,7 +646,8 @@ body.client-mode.locked {
     </div>
 
     <div class="p2-details">
-      <div class="editable" id="dateTextLine" contenteditable="true" style="font-size: 13px;">ڕۆژی دووشەممە، ٢٨ی کانوونی یەکەم، ٢٠٢٦</div>
+     
+    
       <div class="editable" id="timeTextLine" contenteditable="true" style="font-size: 13px;" oninput="parseTimeFromText(this.innerText)">کاتژمێر: ٤:٠٠ی ئێوارە</div>
       <div class="editable" contenteditable="true" style="font-size: 13px;">پارکی هەواری شار</div>
     </div>
@@ -653,8 +663,11 @@ body.client-mode.locked {
   </div>
 
   <!-- وێنەی ٤: نەخشە -->
-  <div class="page">
+      <div class="page">
+
     <img id="imgPage3" class="bg-img" referrerpolicy="no-referrer">
+      <img id="customMapImg" style="position:absolute; top:34.2%; left:20.2%; width:59.6%; height:36.8%; object-fit:cover; border-radius:12px; pointer-events:none; display:none;" onload="this.style.display='block'">
+
     <div class="p3-header">
       <div class="editable p3-title" contenteditable="true" style="font-size: 25px;">ناونیشانی ئاهەنگ</div>
       <div class="editable p3-sub" contenteditable="true" style="font-size: 14px;">پارکی هەواری شار - مەسرەحی ڕۆم</div>
@@ -667,8 +680,9 @@ body.client-mode.locked {
     <a id="mLink2" href="https://www.google.com/maps/search/?api=1&query=Roman+Theater+Hawari+Shar+Park+Sulaymaniyah" target="_blank" class="map-btn"></a>
   </div>
 
-  <!-- وێنەی ٥: شیعر -->
-  <div class="page">
+      <div class="page">
+
+  
     <img id="imgPage4" class="bg-img" referrerpolicy="no-referrer">
     <div class="editable p4-poem" contenteditable="true" style="font-size: 15px;">
       چەندین وەرزمان بەڕێ کرد بە شەونخونی و بێداری<br>
@@ -874,6 +888,19 @@ function moveText(dx, dy) {
   activeEditable.dataset.my = y;
   activeEditable.style.transform = `translate(${x}px, ${y}px)`;
 }
+const tb = document.getElementById('fontToolbar');
+const db = document.getElementById('dragBar');
+let dX = 0, dY = 0, sX = 0, sY = 0;
+db.ontouchstart = e => {
+  sX = e.touches[0].clientX - dX;
+  sY = e.touches[0].clientY - dY;
+};
+db.ontouchmove = e => {
+  e.preventDefault();
+  dX = e.touches[0].clientX - sX;
+  dY = e.touches[0].clientY - sY;
+  tb.style.transform = `translate(calc(-50% + ${dX}px), ${dY}px)`;
+};
 
 function toggleMusic() {
   const audio = document.getElementById('bgAudio');
