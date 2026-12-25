@@ -914,6 +914,8 @@ function initPageControls() {
       mkBtn('⬇️', '#c5a059', b => movePg(b, 1));
     }
     mkBtn('✏️', '#10b981', b => addTextToPg(b));
+        mkBtn('↩️', '#f59e0b', b => { const list = b.closest('.door-box, .page').querySelectorAll('.free-text'); if (list.length) list.at(-1).remove(); });
+
     if (!isDoor) mkBtn('🗑️', '#dc2626', b => delPg(b));
     pg.appendChild(bar);
   });
