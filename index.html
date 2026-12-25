@@ -729,7 +729,6 @@ body.client-mode.locked {
   <button class="copy-btn" onclick="copyClientCode()">📋 کۆپیکردنی کۆدی ئامادەی کڕیار</button>
 </div>
 
-<script>window.onerror = (m, u, l) => alert("Line: " + l + "\n" + m);</script>
 
  
 
@@ -961,7 +960,10 @@ function initPageControls() {
       b.onclick = () => fn(b);
       bar.appendChild(b);
     };
-    if (!isDoor) { mkBtn('⬆️', '#c5a059', b => movePg(b, -1)); mkBtn('⬇️', '#c5a059', b => movePg(b, 1)); }
+    if (!isDoor) {
+      mkBtn('⬆️', '#c5a059', b => movePg(b, -1));
+      mkBtn('⬇️', '#c5a059', b => movePg(b, 1));
+    }
     mkBtn('✏️', '#10b981', b => addTextToPg(b));
     if (!isDoor) mkBtn('🗑️', '#dc2626', b => delPg(b));
     pg.appendChild(bar);
@@ -976,10 +978,25 @@ function addTextToPg(btn) {
   ed.innerText = 'نووسینەکەت لێرە بنووسە';
   ed.style.cssText = 'position:absolute;top:45%;left:15%;width:70%;text-align:center;font-size:20px;font-weight:bold;color:#2c3545;z-index:60;touch-action:none;';
   pg.appendChild(ed);
-  ed.onfocus = () => { if (document.body.classList.contains('client-mode')) return; activeEditable = ed; document.getElementById('fontSizeDisplay').innerText = parseInt(getComputedStyle(ed).fontSize) + 'px'; document.getElementById('fontToolbar').classList.add('active'); };
+  ed.onfocus = () => {
+    if (document.body.classList.contains('client-mode')) return;
+    activeEditable = ed;
+    document.getElementById('fontSizeDisplay').innerText = parseInt(getComputedStyle(ed).fontSize) + 'px';
+    document.getElementById('fontToolbar').classList.add('active');
+  };
   let tx = 0, ty = 0, sx = 0, sy = 0;
-  ed.addEventListener('touchstart', e => { if (document.body.classList.contains('client-mode')) return; sx = e.touches[0].clientX - tx; sy = e.touches[0].clientY - ty; }, { passive: false });
-  ed.addEventListener('touchmove', e => { if (document.body.classList.contains('client-mode')) return; e.preventDefault(); tx = e.touches[0].clientX - sx; ty = e.touches[0].clientY - sy; ed.style.transform = `translate(${tx}px, ${ty}px)`; }, { passive: false });
+  ed.addEventListener('touchstart', e => {
+    if (document.body.classList.contains('client-mode')) return;
+    sx = e.touches[0].clientX - tx;
+    sy = e.touches[0].clientY - ty;
+  }, { passive: false });
+  ed.addEventListener('touchmove', e => {
+    if (document.body.classList.contains('client-mode')) return;
+    e.preventDefault();
+    tx = e.touches[0].clientX - sx;
+    ty = e.touches[0].clientY - sy;
+    ed.style.transform = `translate(${tx}px, ${ty}px)`;
+  }, { passive: false });
 }
 
 function movePg(btn, dir) {
@@ -987,22 +1004,25 @@ function movePg(btn, dir) {
   if (dir === -1 && pg.previousElementSibling && pg.previousElementSibling.classList.contains('page')) wr.insertBefore(pg, pg.previousElementSibling);
   if (dir === 1 && pg.nextElementSibling && pg.nextElementSibling.classList.contains('page')) wr.insertBefore(pg.nextElementSibling, pg);
 }
+
 function delPg(btn) {
   if (confirm('دڵنیایت لە سڕینەوەی ئەم لاپەڕەیە؟')) btn.closest('.page').remove();
 }
+
 function addNewPage() {
   const url = prompt('لینکی وێنەی لاپەڕە نوێیەکە لە Catbox دابنێ:');
   if (!url || !url.trim()) return;
   const pg = document.createElement('div');
   pg.className = 'page';
-  pg.innerHTML = `<img src="${url.trim()}" class="bg"><div class="editable" contenteditable="true" style="position:absolute;top:40%;left:15%;width:70%;text-align:center;font-size:20px;font-weight:bold;color:#2c3545;">نووسینەکەت لێرە بنووسە</div>`;
+  const im = document.createElement('img');
+  im.src = url.trim();
+  im.className = 'bg';
+  pg.appendChild(im);
   document.querySelector('.wrapper').appendChild(pg);
-  const ed = pg.querySelector('.editable');
-  ed.onfocus = () => { if (document.body.classList.contains('client-mode')) return; activeEditable = ed; document.getElementById('fontSizeDisplay').innerText = parseInt(getComputedStyle(ed).fontSize) + 'px'; document.getElementById('fontToolbar').classList.add('active'); };
   initPageControls();
 }
-if (!document.body.classList.contains('client-mode')) initPageControls();
 
+if (!document.body.classList.contains('client-mode')) initPageControls();
 </script>
 </body>
 </html>
