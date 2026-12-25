@@ -576,6 +576,9 @@ body.client-mode.locked {
     <label>گۆڕینی وێنەی پەڕەی ٦ (پشتڕاستکردنەوەی ئامادەبوون):</label>
     <input type="text" placeholder="لینکی وێنەی کۆتایی..." oninput="if(this.value.trim())document.getElementById('imgPage5').src=this.value.trim()">
   </div>
+  <div class="form-group">
+    <button type="button" onclick="addNewPage()" style="width:100%;padding:9px;background:#c5a059;color:#0d1726;border:none;border-radius:6px;font-weight:bold;font-size:13px;cursor:pointer;">➕ زیادکردنی لاپەڕەی نوێ (بە وێنە و نووسین)</button>
+  </div>
 
   <div class="editor-hint">👆 پەنجە بنێ بە هەر نووسینێکدا لەسەر وێنەکان بۆ گۆڕینی دەق و قەبارەی فۆنت!</div>
 </div>
@@ -644,7 +647,8 @@ body.client-mode.locked {
 
       <div class="cal-cell" style="pointer-events:none;"></div>
       <div class="cal-cell" style="pointer-events:none;"></div>
-      <div class="cal-eng-badge" id="engBadge"><span>28</span><span>December</span></div>
+              <div class="cal-cell" style="pointer-events:none"></div>
+
       <div class="cal-cell" data-day="29">٢٩</div>
       <div class="cal-cell" data-day="30">٣٠</div>
       <div class="cal-cell" data-day="31">٣١</div>
@@ -654,7 +658,8 @@ body.client-mode.locked {
     <div class="p2-details">
      
     
-      <div class="editable" id="timeTextLine" contenteditable="true" style="font-size: 13px;" oninput="parseTimeFromText(this.innerText)">کاتژمێر: ٤:٠٠ی ئێوارە</div>
+              <div class="editable" id="timeTextLine" contenteditable="true" oninput="parseTimeFromText(this.innerText)">کاتژمێر: ٤:٠٠ی ئێوارە</div>
+
       <div class="editable" contenteditable="true" style="font-size: 13px;">پارکی هەواری شار</div>
     </div>
 
@@ -751,8 +756,31 @@ function selectCalendarDay(dayNum) {
     if (old) old.remove();
     if (parseInt(c.dataset.day) === parseInt(dayNum)) {
       c.insertAdjacentHTML('beforeend', heartSvg);
+      const ht = c.querySelector('.classic-heart');
+      if (ht) {
+        ht.style.pointerEvents = 'auto';
+        ht.style.touchAction = 'none';
+        ht.style.zIndex = '50';
+        let hx = 0, hy = 0, sx = 0, sy = 0;
+        ht.addEventListener('touchstart', e => {
+          if (document.body.classList.contains('client-mode')) return;
+          e.stopPropagation();
+          sx = e.touches[0].clientX - hx;
+          sy = e.touches[0].clientY - hy;
+        }, { passive: false });
+        ht.addEventListener('touchmove', e => {
+          if (document.body.classList.contains('client-mode')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          hx = e.touches[0].clientX - sx;
+          hy = e.touches[0].clientY - sy;
+          ht.style.transform = `translate(calc(-50% + ${hx}px), calc(-48% + ${hy}px))`;
+        }, { passive: false });
+      }
     }
   });
+}
+
 }
 
 document.querySelectorAll('.cal-cell[data-day]').forEach(cell => {
@@ -890,6 +918,8 @@ function copyClientCode() {
   cl.querySelector('#editorPanel')?.remove();
   cl.querySelector('#fontToolbar')?.remove();
   cl.querySelector('#copyBar')?.remove();
+    cl.querySelectorAll('.pg-ctrl').forEach(e => e.remove());
+
   cb.classList.add('client-mode', 'locked');
   cb.dataset.wp = document.getElementById('whatsappInput').value.trim();
   cl.querySelectorAll('.editable').forEach(e => e.removeAttribute('contenteditable'));
@@ -899,6 +929,68 @@ function copyClientCode() {
   if (mu) { cl.querySelector('#bgAudio').src = mu; cl.querySelector('#musicBtn').style.display = 'flex'; }
   navigator.clipboard.writeText('<!DOCTYPE html>\n' + cl.outerHTML).then(() => alert('✅ کۆدی کڕیار کۆپی کرا!'));
 }
+   document.querySelectorAll('.timer-overlay, .p2-details').forEach(box => {
+  box.style.touchAction = 'none';
+  let bx = 0, by = 0, sx = 0, sy = 0;
+  box.addEventListener('touchstart', e => {
+    if (document.body.classList.contains('client-mode')) return;
+    sx = e.touches[0].clientX - bx;
+    sy = e.touches[0].clientY - by;
+  }, { passive: false });
+  box.addEventListener('touchmove', e => {
+    if (document.body.classList.contains('client-mode')) return;
+    e.preventDefault();
+    bx = e.touches[0].clientX - sx;
+    by = e.touches[0].clientY - sy;
+    box.style.transform = `translate(${bx}px, ${by}px)`;
+  }, { passive: false });
+});
+function initPageControls() {
+  document.querySelectorAll('.door-box, .wrapper .page').forEach(pg => {
+    if (pg.querySelector('.pg-ctrl')) return;
+    const isDoor = pg.classList.contains('door-box');
+    const bar = document.createElement('div');
+    bar.className = 'pg-ctrl';
+    bar.style.cssText = 'position:absolute;top:10px;left:10px;z-index:100;display:flex;gap:5px;background:rgba(13,23,38,0.85);padding:5px 8px;border-radius:20px;border:1px solid #c5a059;';
+    bar.innerHTML = (isDoor ? '' : '<button type="button" onclick="movePg(this,-1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">⬆️</button><button type="button" onclick="movePg(this,1)" style="background:#c5a059;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">⬇️</button>') + '<button type="button" onclick="addTextToPg(this)" style="background:#10b981;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">✏️</button>' + (isDoor ? '' : '<button type="button" onclick="delPg(this)" style="background:#dc2626;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;">🗑️</button>');
+    pg.appendChild(bar);
+  });
+}
+function addTextToPg(btn) {
+  const pg = btn.closest('.door-box, .page');
+  const ed = document.createElement('div');
+  ed.className = 'editable free-text';
+  ed.contentEditable = 'true';
+  ed.innerText = 'نووسینەکەت لێرە بنووسە';
+  ed.style.cssText = 'position:absolute;top:45%;left:15%;width:70%;text-align:center;font-size:20px;font-weight:bold;color:#2c3545;z-index:60;touch-action:none;';
+  pg.appendChild(ed);
+  ed.onfocus = () => { if (document.body.classList.contains('client-mode')) return; activeEditable = ed; document.getElementById('fontSizeDisplay').innerText = parseInt(getComputedStyle(ed).fontSize) + 'px'; document.getElementById('fontToolbar').classList.add('active'); };
+  let tx = 0, ty = 0, sx = 0, sy = 0;
+  ed.addEventListener('touchstart', e => { if (document.body.classList.contains('client-mode')) return; sx = e.touches[0].clientX - tx; sy = e.touches[0].clientY - ty; }, { passive: false });
+  ed.addEventListener('touchmove', e => { if (document.body.classList.contains('client-mode')) return; e.preventDefault(); tx = e.touches[0].clientX - sx; ty = e.touches[0].clientY - sy; ed.style.transform = `translate(${tx}px, ${ty}px)`; }, { passive: false });
+}
+
+function movePg(btn, dir) {
+  const pg = btn.closest('.page'), wr = pg.parentElement;
+  if (dir === -1 && pg.previousElementSibling && pg.previousElementSibling.classList.contains('page')) wr.insertBefore(pg, pg.previousElementSibling);
+  if (dir === 1 && pg.nextElementSibling && pg.nextElementSibling.classList.contains('page')) wr.insertBefore(pg.nextElementSibling, pg);
+}
+function delPg(btn) {
+  if (confirm('دڵنیایت لە سڕینەوەی ئەم لاپەڕەیە؟')) btn.closest('.page').remove();
+}
+function addNewPage() {
+  const url = prompt('لینکی وێنەی لاپەڕە نوێیەکە لە Catbox دابنێ:');
+  if (!url || !url.trim()) return;
+  const pg = document.createElement('div');
+  pg.className = 'page';
+  pg.innerHTML = `<img src="${url.trim()}" class="bg"><div class="editable" contenteditable="true" style="position:absolute;top:40%;left:15%;width:70%;text-align:center;font-size:20px;font-weight:bold;color:#2c3545;">نووسینەکەت لێرە بنووسە</div>`;
+  document.querySelector('.wrapper').appendChild(pg);
+  const ed = pg.querySelector('.editable');
+  ed.onfocus = () => { if (document.body.classList.contains('client-mode')) return; activeEditable = ed; document.getElementById('fontSizeDisplay').innerText = parseInt(getComputedStyle(ed).fontSize) + 'px'; document.getElementById('fontToolbar').classList.add('active'); };
+  initPageControls();
+}
+if (!document.body.classList.contains('client-mode')) initPageControls();
+
 </script>
 </body>
 </html>
