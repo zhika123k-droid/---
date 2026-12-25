@@ -793,15 +793,16 @@ function parseTimeFromText(text) {
 function updateTimer() {
   const diff = targetTimestamp - Date.now();
   if (diff <= 0) {
-    ['t-days','t-hours','t-mins','t-secs'].forEach(id => document.getElementById(id).innerText = '00');
+    ['d','h','m','s'].forEach(id => document.getElementById(id).innerText = '00');
     return;
   }
   const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-  document.getElementById('t-days').innerText = d < 10 ? '0' + d : d;
-  document.getElementById('t-hours').innerText = h < 10 ? '0' + h : h;
-  document.getElementById('t-mins').innerText = m < 10 ? '0' + m : m;
-  document.getElementById('t-secs').innerText = s < 10 ? '0' + s : s;
+  document.getElementById('d').innerText = d < 10 ? '0' + d : d;
+  document.getElementById('h').innerText = h < 10 ? '0' + h : h;
+  document.getElementById('m').innerText = m < 10 ? '0' + m : m;
+  document.getElementById('s').innerText = s < 10 ? '0' + s : s;
 }
+
 selectCalendarDay(28);
 updateTimer();
 setInterval(updateTimer, 1000);
