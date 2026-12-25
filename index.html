@@ -751,15 +751,17 @@ function makeDraggable(el, baseTrans) {
   el.addEventListener('touchstart', e => {
     if (document.body.classList.contains('client-mode') || e.target.tagName === 'BUTTON') return;
     e.stopPropagation();
-    sx = e.touches[0].clientX - dx;
-    sy = e.touches[0].clientY - dy;
+    const t = e.touches.item(0);
+    sx = t.clientX - dx;
+    sy = t.clientY - dy;
   }, { passive: false });
   el.addEventListener('touchmove', e => {
     if (document.body.classList.contains('client-mode') || e.target.tagName === 'BUTTON') return;
     e.preventDefault();
     e.stopPropagation();
-    dx = e.touches[0].clientX - sx;
-    dy = e.touches[0].clientY - sy;
+    const t = e.touches.item(0);
+    dx = t.clientX - sx;
+    dy = t.clientY - sy;
     el.style.transform = baseTrans ? baseTrans(dx, dy) : 'translate(' + dx + 'px, ' + dy + 'px)';
   }, { passive: false });
 }
@@ -788,9 +790,9 @@ document.querySelectorAll('.cal-cell[data-day]').forEach(cell => {
     selectCalendarDay(cell.dataset.day);
     const inp = document.getElementById('eventDateTimeInput');
     if (inp && inp.value) {
-      let parts = inp.value.split('T'), dParts = parts[0].split('-');
-      dParts[2] = String(cell.dataset.day).padStart(2, '0');
-      inp.value = dParts.join('-') + 'T' + parts[1];
+      let parts = inp.value.split('T'), dParts = parts.at(0).split('-');
+      dParts.splice(2, 1, String(cell.dataset.day).padStart(2, '0'));
+      inp.value = dParts.join('-') + 'T' + parts.at(1);
       syncFromDateTimeInput();
     }
   };
@@ -811,11 +813,11 @@ function parseTimeFromText(text) {
   const kn = {'٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9};
   let n = text.replace(/[٠-٩]/g, d => kn[d]), m = n.match(/(\d{1,2})(?::(\d{2}))?/);
   if (m) {
-    let hr = parseInt(m[1]), mn = m[2] ? parseInt(m[2]) : 0;
+    let hr = parseInt(m.at(1)), mn = m.at(2) ? parseInt(m.at(2)) : 0;
     if ((text.includes('ئێوارە') || text.includes('شەو')) && hr < 12) hr += 12;
     const inp = document.getElementById('eventDateTimeInput');
     if (inp && inp.value) {
-      let nv = inp.value.split('T')[0] + 'T' + String(hr).padStart(2,'0') + ':' + String(mn).padStart(2,'0');
+      let nv = inp.value.split('T').at(0) + 'T' + String(hr).padStart(2,'0') + ':' + String(mn).padStart(2,'0');
       inp.value = nv;
       targetTimestamp = new Date(nv).getTime();
       updateTimer();
@@ -914,8 +916,6 @@ function initPageControls() {
       mkBtn('⬇️', '#c5a059', b => movePg(b, 1));
     }
     mkBtn('✏️', '#10b981', b => addTextToPg(b));
-        
-
     if (!isDoor) mkBtn('🗑️', '#dc2626', b => delPg(b));
     pg.appendChild(bar);
   });
@@ -932,8 +932,6 @@ function addTextToPg(btn) {
   bindEditable(ed);
   makeDraggable(ed);
 }
-
-
 
 function movePg(btn, dir) {
   const pg = btn.closest('.page'), wr = pg.parentElement;
@@ -962,19 +960,3 @@ if (!document.body.classList.contains('client-mode')) initPageControls();
 
 function copyClientCode() {
   const cl = document.documentElement.cloneNode(true), cb = cl.querySelector('body');
-  cl.querySelector('#editorPanel')?.remove();
-  cl.querySelector('#fontToolbar')?.remove();
-  cl.querySelector('#copyBar')?.remove();
-  cl.querySelectorAll('.pg-ctrl').forEach(e => e.remove());
-  cb.classList.add('client-mode', 'locked');
-  cb.dataset.wp = document.getElementById('whatsappInput').value.trim();
-  cl.querySelectorAll('.editable').forEach(e => e.removeAttribute('contenteditable'));
-  const sc = cl.querySelector('#mainScript');
-  if (sc) sc.innerHTML = sc.innerHTML.split('2026-12-28T16:00:00').join(new Date(targetTimestamp).toISOString().slice(0, 19));
-  const mu = document.getElementById('audioInput').value.trim();
-  if (mu) { cl.querySelector('#bgAudio').src = mu; cl.querySelector('#musicBtn').style.display = 'flex'; }
-  navigator.clipboard.writeText('<!DOCTYPE html>\n' + cl.outerHTML).then(() => alert('✅ کۆدی کڕیار کۆپی کرا!'));
-}
-</script>
-</body>
-</html>
