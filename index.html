@@ -722,255 +722,164 @@ body.client-mode.locked {
   <button class="copy-btn" onclick="copyClientCode()">📋 کۆپیکردنی کۆدی ئامادەی کڕیار</button>
 </div>
 
-<script>
-window.onerror = (m, u, l) => alert("Line: " + l);
-
-
-
+<script id="mainScript">
 const h = ["https://", "files.", "catbox.", "moe/"].join("");
-const defaultImages = {
-  door: h + "5uonr4.jpeg",
-  page1: h + "uvuipk.jpeg",
-  page2: h + "rhnsfs.jpeg",
-  page3: h + "nxj2gd.jpeg",
-  page4: h + "ebrac5.jpeg",
-  page5: h + "d4kiru.jpeg"
-};
+document.getElementById("imgDoor1").src = h + "5uonr4.jpeg";
+document.getElementById("imgDoor2").src = h + "5uonr4.jpeg";
+document.getElementById("imgPage1").src = h + "uvuipk.jpeg";
+document.getElementById("imgPage2").src = h + "rhnsfs.jpeg";
+document.getElementById("imgPage3").src = h + "nxj2gd.jpeg";
+document.getElementById("imgPage4").src = h + "ebrac5.jpeg";
+document.getElementById("imgPage5").src = h + "d4kiru.jpeg";
 
-if (!document.getElementById("imgDoor1").src) {
-  document.getElementById("imgDoor1").src = defaultImages.door;
-  document.getElementById("imgDoor2").src = defaultImages.door;
-  document.getElementById("imgPage1").src = defaultImages.page1;
-  document.getElementById("imgPage2").src = defaultImages.page2;
-  document.getElementById("imgPage3").src = defaultImages.page3;
-  document.getElementById("imgPage4").src = defaultImages.page4;
-  document.getElementById("imgPage5").src = defaultImages.page5;
-}
+const defaultMap = ["https://", "www.google.", "com/maps/search/?api=1&query=Hawari+Shar+Park+Sulaymaniyah"].join("");
+document.getElementById("mapLink1").href = defaultMap;
+document.getElementById("mapLink2").href = defaultMap;
+document.getElementById("mapUrlInput").value = defaultMap;
 
-// دڵە کلاسیکییە شینەکە (SVG)
-const heartSVG = '<svg class="classic-heart" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 85C50 85 15 62 15 36C15 23 25 15 36 15C43 15 48 19 50 24C52 19 57 15 64 15C75 15 85 23 85 36C85 62 50 85 50 85Z" stroke="#4a6482" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 80C50 80 20 59 20 36C20 26 28 19 36 19C42 19 47 22 50 27C53 22 58 19 64 19C72 19 80 26 80 36C80 59 50 80 50 80Z" stroke="#8fa3b8" stroke-width="1" stroke-dasharray="3 2"/></svg>';
+const heartSvg = '<svg class="classic-heart" viewBox="0 0 100 100" fill="none"><path d="M50 85C50 85 15 62 15 36C15 23 25 15 36 15C43 15 48 19 50 24C52 19 57 15 64 15C75 15 85 23 85 36C85 62 50 85 50 85Z" stroke="#4a6482" stroke-width="2.5"/><path d="M50 80C50 80 20 59 20 36C20 26 28 19 36 19C42 19 47 22 50 27C53 22 58 19 64 19C72 19 80 26 80 36C80 59 50 80 50 80Z" stroke="#8fa3b8" stroke-width="1" stroke-dasharray="3 2"/></svg>';
 
 function selectCalendarDay(dayNum) {
-  document.querySelectorAll('.cal-cell').forEach(cell => {
-    cell.classList.remove('selected');
-    const oldHeart = cell.querySelector('.classic-heart');
-    if (oldHeart) oldHeart.remove();
-    if (parseInt(cell.dataset.day) === parseInt(dayNum)) {
-      cell.classList.add('selected');
-      cell.insertAdjacentHTML('beforeend', heartSVG);
+  document.querySelectorAll('.cal-cell').forEach(c => {
+    const old = c.querySelector('.classic-heart');
+    if (old) old.remove();
+    if (parseInt(c.dataset.day) === parseInt(dayNum)) {
+      c.insertAdjacentHTML('beforeend', heartSvg);
     }
   });
 }
 
 document.querySelectorAll('.cal-cell[data-day]').forEach(cell => {
-  cell.addEventListener('click', () => {
+  cell.onclick = () => {
     if (document.body.classList.contains('client-mode')) return;
-    const d = cell.dataset.day;
-    selectCalendarDay(d);
-    const inp = document.getElementById('eventDateInput');
+    selectCalendarDay(cell.dataset.day);
+    const inp = document.getElementById('eventDateTimeInput');
     if (inp && inp.value) {
-      const parts = inp.value.split('T');
-      const dateParts = parts[0].split('-');
-      dateParts[2] = d.padStart(2, '0');
-      inp.value = dateParts.join('-') + 'T' + parts[1];
-      syncDateFromInput();
+      let parts = inp.value.split('T'), dParts = parts[0].split('-');
+      dParts[2] = String(cell.dataset.day).padStart(2, '0');
+      inp.value = dParts.join('-') + 'T' + parts[1];
+      syncFromDateTimeInput();
     }
-  });
+  };
 });
 
 let targetTimestamp = new Date("2026-12-28T16:00:00").getTime();
-const monthNamesEng = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-function syncDateFromInput() {
-  const val = document.getElementById('eventDateInput').value;
+function syncFromDateTimeInput() {
+  const val = document.getElementById('eventDateTimeInput').value;
   if (!val) return;
   const dt = new Date(val);
   targetTimestamp = dt.getTime();
-  const day = dt.getDate();
-  const monthName = monthNamesEng[dt.getMonth()];
-  selectCalendarDay(day);
-  const badge = document.getElementById('engBadge');
-  if (badge) badge.innerHTML = '<span>' + day + '</span><span>' + monthName + '</span>';
+  selectCalendarDay(dt.getDate());
   updateTimer();
 }
 
-function parseTimeFromText(txt) {
-  const kurdishNums = {'٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9};
-  let normalized = txt.replace(/[٠-٩]/g, d => kurdishNums[d]);
-  const match = normalized.match(/(\d{1,2})(?::(\d{2}))?/);
-  if (match) {
-    let hr = parseInt(match[1]);
-    let min = match[2] ? parseInt(match[2]) : 0;
-    if ((txt.includes('ئێوارە') || txt.includes('شەو') || txt.includes('دوای نیوەڕۆ')) && hr < 12) {
-      hr += 12;
-    }
-    const inp = document.getElementById('eventDateInput');
+function parseTimeFromText(text) {
+  const kn = {'٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9};
+  let n = text.replace(/[٠-٩]/g, d => kn[d]), m = n.match(/(\d{1,2})(?::(\d{2}))?/);
+  if (m) {
+    let hr = parseInt(m[1]), mn = m[2] ? parseInt(m[2]) : 0;
+    if ((text.includes('ئێوارە') || text.includes('شەو')) && hr < 12) hr += 12;
+    const inp = document.getElementById('eventDateTimeInput');
     if (inp && inp.value) {
-      const datePart = inp.value.split('T')[0];
-      const newVal = datePart + 'T' + String(hr).padStart(2,'0') + ':' + String(min).padStart(2,'0');
-      inp.value = newVal;
-      targetTimestamp = new Date(newVal).getTime();
+      let nv = inp.value.split('T')[0] + 'T' + String(hr).padStart(2,'0') + ':' + String(mn).padStart(2,'0');
+      inp.value = nv;
+      targetTimestamp = new Date(nv).getTime();
       updateTimer();
     }
   }
 }
 
 function updateTimer() {
-  const diff = targetTimestamp - new Date().getTime();
+  const diff = targetTimestamp - Date.now();
   if (diff <= 0) {
-    document.getElementById("d").innerText = "00";
-    document.getElementById("h").innerText = "00";
-    document.getElementById("m").innerText = "00";
-    document.getElementById("s").innerText = "00";
+    ['t-days','t-hours','t-mins','t-secs'].forEach(id => document.getElementById(id).innerText = '00');
     return;
   }
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  const s = Math.floor((diff % 60000) / 1000);
-  document.getElementById("d").innerText = d < 10 ? "0" + d : d;
-  document.getElementById("h").innerText = h < 10 ? "0" + h : h;
-  document.getElementById("m").innerText = m < 10 ? "0" + m : m;
-  document.getElementById("s").innerText = s < 10 ? "0" + s : s;
+  const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('t-days').innerText = d < 10 ? '0' + d : d;
+  document.getElementById('t-hours').innerText = h < 10 ? '0' + h : h;
+  document.getElementById('t-mins').innerText = m < 10 ? '0' + m : m;
+  document.getElementById('t-secs').innerText = s < 10 ? '0' + s : s;
 }
 selectCalendarDay(28);
 updateTimer();
 setInterval(updateTimer, 1000);
-
 let activeEditable = null;
-
 document.querySelectorAll('.editable').forEach(el => {
-  el.addEventListener('focus', () => {
+  el.onfocus = () => {
     if (document.body.classList.contains('client-mode')) return;
     activeEditable = el;
-    const currentSize = parseInt(window.getComputedStyle(el).fontSize);
-    document.getElementById('fontSizeDisplay').innerText = currentSize + 'px';
+    document.getElementById('fontSizeDisplay').innerText = parseInt(getComputedStyle(el).fontSize) + 'px';
     document.getElementById('fontToolbar').classList.add('active');
-  });
+  };
 });
 
 function changeFontSize(delta) {
   if (!activeEditable) return;
-  const currentSize = parseInt(window.getComputedStyle(activeEditable).fontSize);
-  const newSize = Math.max(8, Math.min(60, currentSize + delta));
-  activeEditable.style.fontSize = newSize + 'px';
-  document.getElementById('fontSizeDisplay').innerText = newSize + 'px';
+  let ns = Math.max(8, Math.min(60, parseInt(getComputedStyle(activeEditable).fontSize) + delta));
+  activeEditable.style.fontSize = ns + 'px';
+  document.getElementById('fontSizeDisplay').innerText = ns + 'px';
 }
 
-function updateGirlImg(url) {
-  if (url.trim()) document.getElementById('imgPage1').src = url.trim();
-}
-
-function updateMapLink(url) {
-  if (url.trim()) {
-    document.getElementById('mLink1').href = url.trim();
-    document.getElementById('mLink2').href = url.trim();
-  }
-
-
-// پشتڕاستکردنەوە لە ڕێگەی واتساپ یان ئیمێڵ
-function sendConfirm() {
-  const msg = document.getElementById("guestMsg").value.trim();
-  if (!msg) {
-    alert("تکایە سەرەتا ناوی خۆت یان نامەیەک بنووسە!");
-    return;
-  }
-  const contact = document.body.dataset.contact || document.getElementById("contactInput")?.value.trim() || "9647700000000";
-  const bodyText = "سڵاو، (" + msg + ") - ئامادەبوونم بۆ ئاهەنگی دەرچوونەکەت پشتڕاست دەکەمەوە. پیرۆزە!";
-  
-  if (contact.includes("@")) {
-    const subject = encodeURIComponent("پشتڕاستکردنەوەی ئامادەبوون بۆ ئاهەنگی دەرچوون");
-    window.location.href = "mailto:" + contact + "?subject=" + subject + "&body=" + encodeURIComponent(bodyText);
-  } else {
-    const cleanPhone = contact.replace(/[^0-9]/g, '');
-    window.location.href = "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent(bodyText);
-  }
-}
 function moveText(dx, dy) {
   if (!activeEditable) return;
-  const x = (parseFloat(activeEditable.dataset.mx) || 0) + dx;
-  const y = (parseFloat(activeEditable.dataset.my) || 0) + dy;
+  const x = (parseFloat(activeEditable.dataset.mx) || 0) + dx, y = (parseFloat(activeEditable.dataset.my) || 0) + dy;
   activeEditable.dataset.mx = x;
   activeEditable.dataset.my = y;
   activeEditable.style.transform = `translate(${x}px, ${y}px)`;
 }
-const tb = document.getElementById('fontToolbar');
-const db = document.getElementById('dragBar');
+
+const tb = document.getElementById('fontToolbar'), db = document.getElementById('dragBar');
 let dX = 0, dY = 0, sX = 0, sY = 0;
-db.ontouchstart = e => {
-  sX = e.touches[0].clientX - dX;
-  sY = e.touches[0].clientY - dY;
-};
-db.ontouchmove = e => {
-  e.preventDefault();
-  dX = e.touches[0].clientX - sX;
-  dY = e.touches[0].clientY - sY;
-  tb.style.transform = `translate(calc(-50% + ${dX}px), ${dY}px)`;
-};
+if (db) {
+  db.ontouchstart = e => { sX = e.touches[0].clientX - dX; sY = e.touches[0].clientY - dY; };
+  db.ontouchmove = e => { e.preventDefault(); dX = e.touches[0].clientX - sX; dY = e.touches[0].clientY - sY; tb.style.transform = `translate(calc(-50% + ${dX}px), ${dY}px)`; };
+}
+
+function updateMapLink(url) {
+  if (url.trim()) {
+    document.getElementById('mapLink1').href = url.trim();
+    document.getElementById('mapLink2').href = url.trim();
+  }
+}
+
+function sendConfirm() {
+  const m = document.getElementById('guestMsg').value.trim();
+  if (!m) { alert('تکایە سەرەتا ناوت بنووسە!'); return; }
+  const c = document.body.dataset.wp || document.getElementById('whatsappInput')?.value.trim() || '9647700000000';
+  const tx = `سڵاو، (${m}) - ئامادەبوونم پشتڕاست دەکەمەوە.`;
+  if (c.includes('@')) location.assign(`mailto:${c}?subject=RSVP&body=${encodeURIComponent(tx)}`);
+  else { const wb = ["https://", "wa.", "me/"].join(""); location.assign(`${wb}${c.replace(/\D/g, '')}?text=${encodeURIComponent(tx)}`); }
+}
 
 function toggleMusic() {
-  const audio = document.getElementById('bgAudio');
-  const btn = document.getElementById('musicBtn');
-  if (audio.paused) {
-    audio.play();
-    btn.innerText = '⏸️';
-  } else {
-    audio.pause();
-    btn.innerText = '🎵';
-  }
-
+  const a = document.getElementById('bgAudio'), b = document.getElementById('musicBtn');
+  if (a.paused) { a.play(); b.innerText = '⏸️'; } else { a.pause(); b.innerText = '🎵'; }
+}
 
 if (document.body.classList.contains('client-mode')) {
-  window.scrollTo(0, 0);
   setTimeout(() => {
-    const door = document.getElementById('door');
-    door.classList.add('open');
-    setTimeout(() => {
-      door.classList.add('hidden');
-      document.body.classList.remove('locked');
-      window.scrollTo(0, 0);
-    }, 1500);
+    const d = document.getElementById('door');
+    d.classList.add('open');
+    setTimeout(() => { d.classList.add('hidden'); document.body.classList.remove('locked'); }, 1500);
   }, 3000);
 }
 
 function copyClientCode() {
-  const cloneDoc = document.documentElement.cloneNode(true);
-  const cloneBody = cloneDoc.querySelector('body');
-  
-  cloneDoc.querySelector('#editorPanel')?.remove();
-  cloneDoc.querySelector('#fontToolbar')?.remove();
-  cloneDoc.querySelector('#copyBar')?.remove();
-  
-  cloneBody.classList.add('client-mode', 'locked');
-  cloneBody.setAttribute('oncontextmenu', 'return false;');
-  cloneBody.dataset.contact = document.getElementById('contactInput').value.trim();
-  
-  cloneDoc.querySelectorAll('.editable').forEach(el => {
-    el.removeAttribute('contenteditable');
-  });
-
-  const scriptTag = cloneDoc.querySelector('#mainScript');
-  scriptTag.innerHTML = scriptTag.innerHTML.replace(
-    /let targetTimestamp = new Date\(".*?"\)\.getTime\(\);/,
-    'let targetTimestamp = ' + targetTimestamp + ';'
-  );
-
-  const musicUrl = document.getElementById('musicUrlInput').value.trim();
-  if (musicUrl) {
-    const audioEl = cloneDoc.querySelector('#bgAudio');
-    const musicBtn = cloneDoc.querySelector('#musicBtn');
-    audioEl.src = musicUrl;
-    musicBtn.style.display = 'flex';
-  }
-
-  const finalHtml = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
-  navigator.clipboard.writeText(finalHtml).then(() => {
-    alert("✅ کۆدی ئامادەی کڕیارەکە بە سەرکەوتوویی کۆپی کرا!");
-  }).catch(() => {
-    alert("کۆپی نەکرا، تکایە دووبارە کلیک بکەرەوە.");
-  });
+  const cl = document.documentElement.cloneNode(true), cb = cl.querySelector('body');
+  cl.querySelector('#editorPanel')?.remove();
+  cl.querySelector('#fontToolbar')?.remove();
+  cl.querySelector('#copyBar')?.remove();
+  cb.classList.add('client-mode', 'locked');
+  cb.dataset.wp = document.getElementById('whatsappInput').value.trim();
+  cl.querySelectorAll('.editable').forEach(e => e.removeAttribute('contenteditable'));
+  const sc = cl.querySelector('#mainScript');
+  if (sc) sc.innerHTML = sc.innerHTML.replace(/let targetTimestamp = new Date\(".*?"\)\.getTime\(\);/, `let targetTimestamp = ${targetTimestamp};`);
+  const mu = document.getElementById('audioInput').value.trim();
+  if (mu) { cl.querySelector('#bgAudio').src = mu; cl.querySelector('#musicBtn').style.display = 'flex'; }
+  navigator.clipboard.writeText('<!DOCTYPE html>\n' + cl.outerHTML).then(() => alert('✅ کۆدی کڕیار کۆپی کرا!'));
 }
 </script>
-
 </body>
 </html>
