@@ -701,13 +701,15 @@ body.client-mode.locked {
 
 <script id="mainScript">
 // ================= لینکەکانی ٦ وێنە سادەکە لێرە دابنێ =================
+
+const h = ["https://", "files.", "catbox.", "moe/"].join("");
 const defaultImages = {
-  door: "https://i.postimg.cc/fLpFZ09D/IMG-2023.jpg",   // وێنەی بەرگی سادە
-  page1: "https://i.postimg.cc/G3vz9N02/IMG-2039.jpg",  // وێنەی کچەکە (بەتاڵ)
-  page2: "https://files.catbox.moe/0vxjg0.jpeg",        // وێنەی ڕۆژژمێری سادە
-  page3: "https://files.catbox.moe/jj72i0.jpeg",        // وێنەی نەخشەی سادە
-  page4: "https://files.catbox.moe/4oiyfm.jpeg",        // وێنەی شیعری سادە
-  page5: "https://files.catbox.moe/i2e4q9.jpeg"         // وێنەی پشتڕاستکردنەوەی سادە
+  door: h + "5uonr4.jpeg",
+  page1: h + "uvuipk.jpeg",
+  page2: h + "rhnsfs.jpeg",
+  page3: h + "nxj2gd.jpeg",
+  page4: h + "ebrac5.jpeg",
+  page5: h + "d4kiru.jpeg"
 };
 
 if (!document.getElementById("imgDoor1").src) {
