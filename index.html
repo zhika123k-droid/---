@@ -722,7 +722,10 @@ body.client-mode.locked {
   <button class="copy-btn" onclick="copyClientCode()">📋 کۆپیکردنی کۆدی ئامادەی کڕیار</button>
 </div>
 
-<script id="mainScript">
+
+ <script>window.onerror = (m, u, l) => alert("Line: " + l + "\n" + m);</script>
+
+ <script id="mainScript">
 const h = ["https://", "files.", "catbox.", "moe/"].join("");
 document.getElementById("imgDoor1").src = h + "5uonr4.jpeg";
 document.getElementById("imgDoor2").src = h + "5uonr4.jpeg";
